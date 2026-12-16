@@ -1,0 +1,205 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 1. Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 2. Validation Blueprint for PointRegistration
+    function isValidPointRegistration(data) {
+      return data.keys().hasAll([
+        'protocol',
+        'nomeResponsavel',
+        'nomeEstabelecimento',
+        'tipoDocumento',
+        'documento',
+        'telefone',
+        'cep',
+        'endereco',
+        'numeroComplemento',
+        'email',
+        'segmento',
+        'fotoFachada',
+        'fotoInterna',
+        'status',
+        'notasAdmin',
+        'userId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'protocol',
+        'nomeResponsavel',
+        'nomeEstabelecimento',
+        'tipoDocumento',
+        'documento',
+        'telefone',
+        'sistemaOperacional',
+        'cep',
+        'endereco',
+        'numeroComplemento',
+        'email',
+        'segmento',
+        'fotoFachada',
+        'fotoFachadaExtra1',
+        'fotoFachadaExtra2',
+        'fotoInterna',
+        'fotoInternaExtra1',
+        'fotoInternaExtra2',
+        'status',
+        'notasAdmin',
+        'userId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.protocol is string && data.protocol.size() >= 4 && data.protocol.size() <= 20 && data.protocol.matches('^[A-Z0-9\\-]+$') &&
+      data.nomeResponsavel is string && data.nomeResponsavel.size() >= 3 && data.nomeResponsavel.size() <= 120 &&
+      data.nomeEstabelecimento is string && data.nomeEstabelecimento.size() >= 1 && data.nomeEstabelecimento.size() <= 120 &&
+      data.tipoDocumento is string && (data.tipoDocumento == 'CNPJ' || data.tipoDocumento == 'CPF') &&
+      data.documento is string && data.documento.size() >= 11 && data.documento.size() <= 20 &&
+      data.telefone is string && data.telefone.size() >= 10 && data.telefone.size() <= 20 &&
+      (!('sistemaOperacional' in data) || (data.sistemaOperacional is string && data.sistemaOperacional.size() >= 3 && data.sistemaOperacional.size() <= 20)) &&
+      data.cep is string && data.cep.size() >= 8 && data.cep.size() <= 12 &&
+      data.endereco is string && data.endereco.size() >= 5 && data.endereco.size() <= 300 &&
+      data.numeroComplemento is string && data.numeroComplemento.size() <= 80 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+      data.segmento is string && data.segmento.size() >= 2 && data.segmento.size() <= 80 &&
+      data.fotoFachada is string && data.fotoFachada.size() <= 180000 &&
+      (!('fotoFachadaExtra1' in data) || (data.fotoFachadaExtra1 is string && data.fotoFachadaExtra1.size() <= 180000)) &&
+      (!('fotoFachadaExtra2' in data) || (data.fotoFachadaExtra2 is string && data.fotoFachadaExtra2.size() <= 180000)) &&
+      data.fotoInterna is string && data.fotoInterna.size() <= 180000 &&
+      (!('fotoInternaExtra1' in data) || (data.fotoInternaExtra1 is string && data.fotoInternaExtra1.size() <= 180000)) &&
+      (!('fotoInternaExtra2' in data) || (data.fotoInternaExtra2 is string && data.fotoInternaExtra2.size() <= 180000)) &&
+      data.status is string && (
+        data.status == 'pendente' ||
+        data.status == 'contatado' ||
+        data.status == 'aprovado' ||
+        data.status == 'recusado'
+      ) &&
+      data.notasAdmin is string && data.notasAdmin.size() <= 500 &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // 3. Validation Blueprint for ClientAccount
+    function isValidClientAccount(data) {
+      return data.keys().hasAll(['login', 'nome', 'telefone', 'passwordHash', 'createdAt']) &&
+        data.keys().hasOnly(['login', 'nome', 'telefone', 'passwordHash', 'createdAt']) &&
+        data.login is string && data.login.size() >= 3 && data.login.size() <= 60 &&
+        data.nome is string && data.nome.size() >= 3 && data.nome.size() <= 120 &&
+        data.telefone is string && data.telefone.size() >= 8 && data.telefone.size() <= 20 &&
+        data.passwordHash is string && data.passwordHash.size() >= 10 && data.passwordHash.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules: /registrations/{registrationId}
+    match /registrations/{registrationId} {
+      allow get: if isValidId(registrationId);
+      allow list: if true;
+
+      allow create: if isValidId(registrationId) &&
+        isValidPointRegistration(incoming()) &&
+        incoming().keys().hasAll(['sistemaOperacional', 'fotoFachadaExtra1', 'fotoFachadaExtra2', 'fotoInternaExtra1', 'fotoInternaExtra2']) &&
+        incoming().sistemaOperacional == 'Android' &&
+        incoming().fotoFachada.size() >= 20 &&
+        incoming().fotoInterna.size() >= 20 &&
+        incoming().status == 'pendente' &&
+        incoming().notasAdmin == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(registrationId) &&
+        isValidPointRegistration(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().protocol == existing().protocol &&
+        incoming().userId == existing().userId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notasAdmin', 'updatedAt']);
+
+      allow delete: if isValidId(registrationId);
+    }
+
+    // 5. Validation Blueprint for VisitorSession
+    function isValidVisitorSession(data) {
+      return data.keys().hasAll([
+          'visitorId',
+          'ip',
+          'localizacao',
+          'dispositivo',
+          'navegador',
+          'paginaAtual',
+          'cliques',
+          'ultimoClique',
+          'ultimasAcoes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'visitorId',
+          'ip',
+          'localizacao',
+          'dispositivo',
+          'navegador',
+          'paginaAtual',
+          'cliques',
+          'ultimoClique',
+          'ultimasAcoes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.visitorId is string && data.visitorId.size() >= 4 && data.visitorId.size() <= 128 &&
+        data.ip is string && data.ip.size() >= 3 && data.ip.size() <= 80 &&
+        data.localizacao is string && data.localizacao.size() <= 120 &&
+        data.dispositivo is string && data.dispositivo.size() >= 2 && data.dispositivo.size() <= 40 &&
+        data.navegador is string && data.navegador.size() >= 2 && data.navegador.size() <= 40 &&
+        data.paginaAtual is string && data.paginaAtual.size() >= 2 && data.paginaAtual.size() <= 80 &&
+        data.cliques is int && data.cliques >= 0 && data.cliques <= 1000000 &&
+        data.ultimoClique is string && data.ultimoClique.size() >= 1 && data.ultimoClique.size() <= 160 &&
+        data.ultimasAcoes is string && data.ultimasAcoes.size() <= 500 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 6. Collection Rules: /client_accounts/{accountId}
+    match /client_accounts/{accountId} {
+      allow get: if isValidId(accountId);
+      allow list: if true;
+      allow create: if isValidId(accountId) &&
+        isValidClientAccount(incoming()) &&
+        incoming().createdAt == request.time;
+      allow delete: if isValidId(accountId);
+    }
+
+    // 7. Collection Rules: /visitor_sessions/{visitorId}
+    match /visitor_sessions/{visitorId} {
+      allow get: if isValidId(visitorId);
+      allow list: if true;
+      allow create: if isValidId(visitorId) &&
+        isValidVisitorSession(incoming()) &&
+        incoming().visitorId == visitorId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(visitorId) &&
+        isValidVisitorSession(incoming()) &&
+        incoming().visitorId == existing().visitorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(visitorId);
+    }
+  }
+}

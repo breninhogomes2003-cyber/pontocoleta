@@ -1,0 +1,309 @@
+{
+  "entities": {
+    "PointRegistration": {
+      "title": "PointRegistration",
+      "description": "Cadastro de ponto de coleta de cliente/comerciante com dados de contato, sistema operacional, endereço e fotos para aprovação administrativa.",
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "description": "Protocolo único do cadastro (ex: ML-123456)",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "nomeResponsavel": {
+          "type": "string",
+          "description": "Nome completo do responsável pelo estabelecimento",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "nomeEstabelecimento": {
+          "type": "string",
+          "description": "Nome fantasia ou razão social do comércio",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "tipoDocumento": {
+          "type": "string",
+          "description": "Tipo de documento informado (CNPJ ou CPF)",
+          "enum": ["CNPJ", "CPF"],
+          "minLength": 3,
+          "maxLength": 4
+        },
+        "documento": {
+          "type": "string",
+          "description": "Número do CNPJ ou CPF formatado",
+          "minLength": 11,
+          "maxLength": 20
+        },
+        "telefone": {
+          "type": "string",
+          "description": "Telefone / WhatsApp com DDD",
+          "minLength": 10,
+          "maxLength": 20
+        },
+        "sistemaOperacional": {
+          "type": "string",
+          "description": "Sistema operacional do celular para operar o aplicativo",
+          "enum": ["Android", "iOS"],
+          "minLength": 3,
+          "maxLength": 20
+        },
+        "cep": {
+          "type": "string",
+          "description": "CEP do estabelecimento",
+          "minLength": 8,
+          "maxLength": 12
+        },
+        "endereco": {
+          "type": "string",
+          "description": "Endereço completo do ponto de coleta",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "numeroComplemento": {
+          "type": "string",
+          "description": "Número e complemento do endereço",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "description": "E-mail ou login de contato do responsável",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "segmento": {
+          "type": "string",
+          "description": "Segmento de atuação do comércio",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "fotoFachada": {
+          "type": "string",
+          "description": "Foto obrigatória da fachada do estabelecimento (base64 data url)",
+          "minLength": 20,
+          "maxLength": 180000
+        },
+        "fotoFachadaExtra1": {
+          "type": "string",
+          "description": "Foto opcional extra 1 da parte externa (base64 data url)",
+          "minLength": 0,
+          "maxLength": 180000
+        },
+        "fotoFachadaExtra2": {
+          "type": "string",
+          "description": "Foto opcional extra 2 da parte externa (base64 data url)",
+          "minLength": 0,
+          "maxLength": 180000
+        },
+        "fotoInterna": {
+          "type": "string",
+          "description": "Foto obrigatória da área interna/armazenamento de pacotes (base64 data url)",
+          "minLength": 20,
+          "maxLength": 180000
+        },
+        "fotoInternaExtra1": {
+          "type": "string",
+          "description": "Foto opcional extra 1 da parte interna (base64 data url)",
+          "minLength": 0,
+          "maxLength": 180000
+        },
+        "fotoInternaExtra2": {
+          "type": "string",
+          "description": "Foto opcional extra 2 da parte interna (base64 data url)",
+          "minLength": 0,
+          "maxLength": 180000
+        },
+        "status": {
+          "type": "string",
+          "description": "Status de avaliação pelo administrador",
+          "enum": ["pendente", "contatado", "aprovado", "recusado"],
+          "minLength": 6,
+          "maxLength": 20
+        },
+        "notasAdmin": {
+          "type": "string",
+          "description": "Anotações internas do administrador",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "userId": {
+          "type": "string",
+          "description": "Login/ID do cliente que realizou o cadastro",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criação do cadastro no servidor"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp da última atualização no servidor"
+        }
+      },
+      "required": [
+        "protocol",
+        "nomeResponsavel",
+        "nomeEstabelecimento",
+        "tipoDocumento",
+        "documento",
+        "telefone",
+        "sistemaOperacional",
+        "cep",
+        "endereco",
+        "numeroComplemento",
+        "email",
+        "segmento",
+        "fotoFachada",
+        "fotoFachadaExtra1",
+        "fotoFachadaExtra2",
+        "fotoInterna",
+        "fotoInternaExtra1",
+        "fotoInternaExtra2",
+        "status",
+        "notasAdmin",
+        "userId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClientAccount": {
+      "title": "ClientAccount",
+      "description": "Conta de acesso criada pelo cliente (login e senha)",
+      "type": "object",
+      "properties": {
+        "login": {
+          "type": "string",
+          "description": "Login único escolhido pelo cliente",
+          "minLength": 3,
+          "maxLength": 60
+        },
+        "nome": {
+          "type": "string",
+          "description": "Nome completo do cliente",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "telefone": {
+          "type": "string",
+          "description": "WhatsApp do cliente",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "passwordHash": {
+          "type": "string",
+          "description": "Hash SHA-256 da senha do cliente",
+          "minLength": 10,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data de criação da conta"
+        }
+      },
+      "required": ["login", "nome", "telefone", "passwordHash", "createdAt"]
+    },
+    "VisitorSession": {
+      "title": "VisitorSession",
+      "description": "Registro anônimo de navegação (IP, localização aproximada, dispositivo, quantidade de cliques e últimas ações) visível exclusivamente no painel Admin.",
+      "type": "object",
+      "properties": {
+        "visitorId": {
+          "type": "string",
+          "description": "Identificador único da sessão do navegador visitante",
+          "minLength": 4,
+          "maxLength": 128
+        },
+        "ip": {
+          "type": "string",
+          "description": "Endereço IP público do visitante",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "localizacao": {
+          "type": "string",
+          "description": "Cidade/UF/País aproximado do IP",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "dispositivo": {
+          "type": "string",
+          "description": "Tipo de dispositivo (Android, iPhone/iOS ou Computador)",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "navegador": {
+          "type": "string",
+          "description": "Nome resumido do navegador",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "paginaAtual": {
+          "type": "string",
+          "description": "Tela ou seção atual que o visitante abriu",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "cliques": {
+          "type": "integer",
+          "description": "Quantidade total de cliques do visitante"
+        },
+        "ultimoClique": {
+          "type": "string",
+          "description": "Descrição do último clique registrado",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "ultimasAcoes": {
+          "type": "string",
+          "description": "Histórico resumido dos últimos cliques separados por delimitador",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Primeiro acesso registrado"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Última interação ou clique registrado"
+        }
+      },
+      "required": [
+        "visitorId",
+        "ip",
+        "localizacao",
+        "dispositivo",
+        "navegador",
+        "paginaAtual",
+        "cliques",
+        "ultimoClique",
+        "ultimasAcoes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/PointRegistration" },
+      "description": "Coleção principal de cadastros de clientes (Pontos de Coleta)"
+    },
+    "/client_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/ClientAccount" },
+      "description": "Coleção de contas de clientes com login e senha"
+    },
+    "/visitor_sessions/{visitorId}": {
+      "schema": { "$ref": "#/entities/VisitorSession" },
+      "description": "Logs de navegação por IP e cliques para monitoramento exclusivo no painel Admin"
+    }
+  }
+}

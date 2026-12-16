@@ -1,0 +1,6 @@
+{
+  "name": "Ponto de Coleta - Mercado Livre",
+  "description": "Seja um Ponto de Coleta Mercado Livre. Receba pacotes no seu estabelecimento, aumente o fluxo de clientes e gere renda extra sem investimento.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
